@@ -5,7 +5,6 @@ import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { ROUTE_META, absoluteRouteUrl, jsonLdForRoute } from "../src/utils/seo.js";
-import { SITE_CONFIG } from "../src/data/siteConfig.js";
 import { SEO_LANDING_PAGES } from "../src/data/seoLandingPages.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -102,7 +101,7 @@ ${routes.map(([route]) => {
   const isArticle = route === "/guide" || route.startsWith("/articles");
   const priority = route === "/" ? "1.0" : route === "/mods" ? "0.9" : isLanding ? "0.8" : isArticle ? "0.7" : "0.4";
   const changefreq = route === "/" || route === "/mods" || isLanding || isArticle ? "weekly" : "yearly";
-  return `  <url>\n    <loc>${esc(url)}</loc>\n    <lastmod>${esc(SITE_CONFIG.lastUpdated)}</lastmod>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>\n  </url>`;
+  return `  <url>\n    <loc>${esc(url)}</loc>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>\n  </url>`;
 }).join("\n")}
 </urlset>
 `;
