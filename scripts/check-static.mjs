@@ -4,6 +4,7 @@ import { ROUTE_META, absoluteRouteUrl } from '../src/utils/seo.js';
 import { SEO_LANDING_PAGES } from '../src/data/seoLandingPages.js';
 const routes=[...Object.keys(ROUTE_META),...SEO_LANDING_PAGES.map(p=>p.path)];
 const sitemap=await readFile('dist/sitemap.xml','utf8');
+assert(!sitemap.includes('<lastmod>'),'Do not publish unsupported modification dates');
 for(const route of routes){
  const html=await readFile(`dist${route==='/'?'':route}/index.html`,'utf8');
  assert(!html.includes('<div id="root"></div>'), `${route}: empty root`);
@@ -11,7 +12,7 @@ for(const route of routes){
  assert(html.includes('id="main-content"'),`${route}: main`);
  assert(html.includes(`rel="canonical" href="${absoluteRouteUrl(route)}"`),`${route}: canonical`);
  assert(sitemap.includes(`<loc>${absoluteRouteUrl(route)}</loc>`),`${route}: sitemap`);
- assert(!html.includes('pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'),`${route}: pending ads`);
+ assert(!html.includes('class="adsbygoogle"'),`${route}: pending ad slot`);
  for(const [,href] of html.matchAll(/href="(\/[^"?#]*)[^"]*"/g)){
   await access(`dist${href.endsWith('/')?href+'index.html':href.includes('.')?href:href+'/index.html'}`);
  }
